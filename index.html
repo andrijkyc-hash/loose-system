@@ -48,6 +48,10 @@ button:hover{border-color:var(--ac)}button:active{transform:scale(.96)}
 #msg:empty{display:none}
 #auth{position:fixed;inset:16px;margin:auto;max-width:380px;height:fit-content;max-height:calc(100% - 32px);overflow:auto}
 .brand{font-family:Cinzel,Georgia,serif;text-align:center;text-transform:uppercase;letter-spacing:.18em;line-height:1.2;margin-bottom:14px}.brand b{display:block;font-size:40px;letter-spacing:.25em;background:linear-gradient(135deg,#fff,#77777f);-webkit-background-clip:text;background-clip:text;color:transparent}.brand span{font-size:12px;color:var(--mut)}
+:root[data-ui=light]{--bg:#f3f3f5;--card:#fff;--tx:#151517;--mut:#62626a;--line:#d8d8dd;--ac:#1c1c1f;--on:#fff;--red:#b3362c;--green:#151517;color-scheme:light}
+:root[data-ui=light] body::before{background:radial-gradient(ellipse at 15% 0%,#fff 0,transparent 55%),var(--bg)}
+:root[data-ui=light] .snow{color:#8d9bb0;text-shadow:none}:root[data-ui=light] .snow.dot{background:radial-gradient(#8d9bb0,transparent 70%)}
+:root[data-ui=light] .brand b{background-image:linear-gradient(135deg,#000,#77777f)}:root[data-ui=light] .card{box-shadow:0 4px 14px #0000000f}
 .support{text-align:center}.support a{color:var(--tx)}#auth label{margin-bottom:10px}#auth input[type=checkbox]{width:auto}#auth summary{cursor:pointer;margin-bottom:8px}#auth[hidden]{display:none}
 </style>
 </head>
@@ -105,18 +109,144 @@ t.profit=t.inc-t.exp-t.gross-t.esv;return t}
 const stat=(a,b,c='')=>`<div class="card"><label>${a}</label><div class="big ${c}">${f(b)}</div></div>`;
 const field=(l,h)=>`<label>${l}${h}</label>`;
 const del=id=>`<button data-del="${id}">${armed===id?'Точно?':'✕'}</button>`;
+
+const get=(k,d)=>{try{return localStorage.getItem(k)||d}catch(e){return d}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const LANG=get('ls-lang','uk'),li={pl:1,en:2}[LANG],rows=s=>s.split('\n').map(x=>x.split('|'));
+const DICT=new Map(rows(`Огляд|Przegląd|Overview
+Зарплати|Płace|Payroll
+Операції|Operacje|Transactions
+Налаштування|Ustawienia|Settings
+Підписка|Subskrypcja|Plans
+Усі сфери|Wszystkie branże|All sectors
+Торгівля|Handel|Retail
+Послуги|Usługi|Services
+Кафе та ресторани|Kawiarnie i restauracje|Cafés and restaurants
+Будівництво|Budownictwo|Construction
+Виробництво|Produkcja|Manufacturing
+Салон краси|Salon urody|Beauty salon
+IT та фриланс|IT i freelance|IT and freelance
+Інше|Inne|Other
+Вийти|Wyloguj|Log out
+Доходи|Przychody|Income
+Витрати|Wydatki|Expenses
+Зарплати + ЄСВ|Płace + ЄСВ (składka)|Payroll + social tax
+Прибуток|Zysk|Profit
+До сплати за місяць|Do zapłaty w miesiącu|Due this month
+Працівникам (мінус аванси)|Pracownikom (minus zaliczki)|To staff (less advances)
+ПДФО|PIT (ПДФО)|Income tax
+Військовий збір|Podatek wojskowy|Military levy
+ЄСВ|ЄСВ (składka)|Social tax
+Прибуток — до податків самого бізнесу (єдиний податок, ПДВ тощо).|Zysk przed podatkami firmy (ryczałt, VAT itd.).|Profit before business taxes (single tax, VAT etc.).
+Сфери|Branże|Sectors
+Відкрити|Otwórz|Open
+Тарифи|Plany|Plans
+Магазини й онлайн-продажі: виручка, закупівля товару, оренда та відсоток продавцям.|Sklepy i sprzedaż online: utarg, zakup towaru, czynsz i prowizje.|Shops and online sales: revenue, stock, rent and sales commission.
+Ремонт, консультації, доставка: оплата за замовлення, години роботи та витратні матеріали.|Naprawy, konsultacje, dostawy: zlecenia, godziny pracy i materiały.|Repairs, consulting, delivery: orders, hours worked and supplies.
+Продукти, зміни кухарів і офіціантів, погодинна оплата та щоденна виручка.|Produkty, zmiany kucharzy i kelnerów, stawka godzinowa i utarg.|Food, cook and waiter shifts, hourly pay and daily revenue.
+Обʼєкти, матеріали, техніка та відрядна оплата бригад.|Obiekty, materiały, sprzęt i akord dla brygad.|Sites, materials, equipment and piecework crews.
+Сировина, обладнання та оплата за кількість виготовлених одиниць.|Surowce, sprzęt i płaca od liczby sztuk.|Raw materials, equipment and pay per unit made.
+Майстри на відсотку або окладі, витратні засоби та оренда.|Styliści na procencie lub pensji, materiały i czynsz.|Staff on commission or salary, supplies and rent.
+Проєкти й команда: погодинна оплата, оклади, підписки на сервіси.|Projekty i zespół: godziny, pensje, subskrypcje.|Projects and team: hourly pay, salaries, subscriptions.
+Будь-який інший бізнес або записи без визначеної сфери.|Inna działalność lub wpisy bez branży.|Any other business or entries with no sector.
+Новий працівник|Nowy pracownik|New employee
+Імʼя|Imię|Name
+Посада|Stanowisko|Position
+Тип оплати|Rodzaj płacy|Pay type
+Місячний оклад|Pensja miesięczna|Monthly salary
+Погодинна|Godzinowa|Hourly
+Відсоток від продажів|Procent od sprzedaży|Sales commission
+Відрядна|Akordowa|Piecework
+Ставка (₴ або %), до податків|Stawka (₴ lub %), brutto|Rate (₴ or %), before tax
+Додати|Dodaj|Add
+Додано.|Dodano.|Added.
+Точно?|Na pewno?|Sure?
+Оклад на місяць, ₴|Pensja miesięczna, ₴|Monthly salary, ₴
+Відпрацьовано днів|Przepracowane dni|Days worked
+Ставка за годину, ₴|Stawka za godzinę, ₴|Hourly rate, ₴
+Відпрацьовано годин|Przepracowane godziny|Hours worked
+Відсоток від продажів, %|Procent od sprzedaży, %|Commission, %
+Сума продажів, ₴|Kwota sprzedaży, ₴|Sales total, ₴
+Ставка за одиницю, ₴|Stawka za sztukę, ₴|Rate per unit, ₴
+Кількість одиниць|Liczba sztuk|Units
+Премія|Premia|Bonus
+Аванс|Zaliczka|Advance
+Нараховано|Naliczono|Gross pay
+У цьому місяці працівників ще немає.|W tym miesiącu nie ma pracowników.|No employees this month yet.
+Нова операція|Nowa operacja|New transaction
+Тип|Typ|Type
+Дохід|Przychód|Income
+Витрата|Wydatek|Expense
+Дата|Data|Date
+Сума, ₴|Kwota, ₴|Amount, ₴
+Опис|Opis|Description
+Оренда, продаж…|Czynsz, sprzedaż…|Rent, sale…
+Зарплати сюди не вносьте — вони враховуються автоматично.|Nie wpisuj tu płac, liczą się automatycznie.|Don’t add salaries here; they are counted automatically.
+Без опису|Bez opisu|No description
+Ставки, %|Stawki, %|Rates, %
+ЄСВ (платить роботодавець)|ЄСВ (płaci pracodawca)|Social tax (paid by employer)
+Мінімальна зарплата: 8 647 ₴ у 2026, 9 546 ₴ з 2027. Пільги, мінімальний і максимальний ЄСВ не враховуються.|Płaca minimalna: 8 647 ₴ w 2026, 9 546 ₴ od 2027. Ulgi i limity składki nie są uwzględnione.|Minimum wage: 8,647 ₴ in 2026, 9,546 ₴ from 2027. Reliefs and social tax limits are not included.
+Резервна копія|Kopia zapasowa|Backup
+Дані зберігаються лише в цьому браузері. Скопіюйте текст і збережіть його; щоб відновити — вставте й натисніть «Відновити».|Dane są tylko w tej przeglądarce. Zapisz ten tekst; aby przywrócić, wklej go i naciśnij „Przywróć”.|Data is stored only in this browser. Save this text; to restore, paste it and press “Restore”.
+Відновити|Przywróć|Restore
+Дані відновлено.|Przywrócono dane.|Data restored.
+Не вдалося прочитати копію.|Nie udało się odczytać kopii.|Could not read the backup.
+Не вдалося зберегти дані в цьому браузері.|Nie udało się zapisać danych.|Could not save data in this browser.
+Усі сфери, зарплати, операції та резервна копія.|Wszystkie branże, płace, operacje i kopia.|All sectors, payroll, transactions and backup.
+На місяць. Усе з Free та підтримка розвитку сервісу.|Miesięcznie. Wszystko z Free i wsparcie serwisu.|Monthly. Everything in Free plus support for the service.
+Реєстрація в Loose System|Rejestracja w Loose System|Sign up to Loose System
+Вхід у Loose System|Logowanie do Loose System|Log in to Loose System
+Логін|Login|Username
+Пароль (від 6 символів)|Hasło (min. 6 znaków)|Password (6+ characters)
+Повторіть пароль|Powtórz hasło|Repeat password
+Умови користування|Regulamin|Terms of use
+Розрахунки Loose System орієнтовні й не замінюють консультацію бухгалтера.|Obliczenia są orientacyjne i nie zastępują księgowego.|Calculations are estimates and do not replace an accountant.
+Логін, пароль (у зашифрованому вигляді) та записи зберігаються лише у вашому браузері. На інших пристроях їх немає.|Login, hasło (w postaci skrótu) i wpisy są tylko w Twojej przeglądarce.|Username, password (hashed) and records are stored only in your browser.
+Забутий пароль відновити неможливо. Очищення даних браузера видаляє акаунт і записи, тому робіть резервні копії.|Hasła nie da się odzyskać. Czyszczenie przeglądarki usuwa konto i wpisy; rób kopie.|A forgotten password cannot be recovered. Clearing browser data deletes the account and records, so back up.
+Пароль відкриває акаунт на сайті, але не шифрує записи на пристрої.|Hasło otwiera konto, ale nie szyfruje danych na urządzeniu.|The password opens the account but does not encrypt records on the device.
+Pro (199 ₴) — добровільна оплата на підтримку сервісу. Вона не списується автоматично й не відкриває додаткових функцій.|Pro (199 ₴) to dobrowolna wpłata. Nie jest pobierana automatycznie i nie daje dodatkowych funkcji.|Pro (199 ₴) is a voluntary payment. It is not charged automatically and adds no features.
+Я приймаю умови користування|Akceptuję regulamin|I accept the terms
+Зареєструватися|Zarejestruj się|Sign up
+Увійти|Zaloguj|Log in
+У мене є акаунт|Mam konto|I have an account
+Створити акаунт|Utwórz konto|Create account
+Логін: 3–20 символів, літери, цифри, крапка, дефіс або _.|Login: 3–20 znaków, litery, cyfry, kropka, myślnik lub _.|Username: 3–20 letters, digits, dot, hyphen or _.
+Пароль має містити щонайменше 6 символів.|Hasło musi mieć min. 6 znaków.|Password needs at least 6 characters.
+Такий логін уже є.|Ten login już istnieje.|This username is taken.
+Паролі не збігаються.|Hasła nie są zgodne.|Passwords do not match.
+Прийміть умови користування.|Zaakceptuj regulamin.|Please accept the terms.
+Неправильний логін або пароль.|Błędny login lub hasło.|Wrong username or password.
+Браузер не дозволяє зберегти акаунт. Вимкніть приватний режим.|Przeglądarka nie pozwala zapisać konta. Wyłącz tryb prywatny.|The browser cannot save the account. Turn off private mode.
+Потрібна допомога?|Potrzebujesz pomocy?|Need help?
+Написати в Telegram|Napisz na Telegramie|Message us on Telegram
+Мова|Język|Language
+Колір інтерфейсу|Kolor interfejsu|Interface colour
+Чорний|Czarny|Black
+Білий|Biały|White`).map(x=>[x[0],x])),PART=rows(`Відпрацьовано днів з |Przepracowane dni z |Days worked of 
+Обрати Pro — оплатити|Wybierz Pro — zapłać|Choose Pro — pay
+На руки:|Na rękę:|Net pay:
+Залишок:|Pozostało:|Remaining:
+ПДФО |PIT |Income tax 
+ ВЗ | wojsk. | military 
+ ЄСВ | składka | social `);
+function word(s){const m=s.match(/^([^A-Za-zА-ЯІЇЄҐа-яіїєґ]*)([\s\S]*?)(\s*)$/),x=DICT.get(m[2]);if(x)return m[1]+x[li]+m[3];for(const p of PART)s=s.replace(p[0],p[li]);return s}
+function tr(n){if(n.nodeType===3){if(!n.parentElement.closest('textarea,script,style,[data-user]')){const v=word(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}return}
+if(n.nodeType!==1)return;if(n.placeholder)n.placeholder=word(n.placeholder);n.childNodes.forEach(tr)}
+const theme=t=>document.documentElement.dataset.ui=t;theme(get('ls-theme','dark'));
+const opts=(list,cur)=>list.map(([v,n])=>`<option value="${v}"${v===cur?' selected':''}>${n}</option>`).join('');
+const langSel=()=>`<select class="lang" aria-label="Language">${opts([['uk','Українська'],['pl','Polski'],['en','English']],LANG)}</select>`;
+const prefs=()=>`<div class="card"><div class="grid"><label>Мова${langSel()}</label><label>Колір інтерфейсу<select class="theme">${opts([['dark','Чорний'],['light','Білий']],get('ls-theme','dark'))}</select></label></div></div>`;
 const views=[
 ()=>{const t=totals();return`<div class="grid">${stat('Доходи',t.inc,'green')}${stat('Витрати',t.exp)}${stat('Зарплати + ЄСВ',t.gross+t.esv)}${stat('Прибуток',t.profit,t.profit<0?'red':'green')}</div>
 <div class="card"><b>До сплати за місяць</b><div class="row"><span>Працівникам (мінус аванси)</span><b>${f(t.due)}</b></div><div class="row"><span>ПДФО</span><b>${f(t.pdfo)}</b></div><div class="row"><span>Військовий збір</span><b>${f(t.vz)}</b></div><div class="row"><span>ЄСВ</span><b>${f(t.esv)}</b></div></div>
 <p class="mut">Прибуток — до податків самого бізнесу (єдиний податок, ПДВ тощо).</p><h2>Сфери</h2>${SPH.map((s,i)=>`<div class="card"><b>${ICON[i]} ${s}</b><p class="mut">${ABOUT[i]}</p><button data-go="${s}">Відкрити</button></div>`).join('')}<h2>Тарифи</h2>${plans()}`},
 ()=>`<form class="card" id="addEmp"><b>Новий працівник</b><div class="grid">${field('Імʼя','<input name="name" required>')}${field('Посада','<input name="role">')}${field('Тип оплати','<select name="type"><option value="month">Місячний оклад</option><option value="hour">Погодинна</option><option value="pct">Відсоток від продажів</option><option value="piece">Відрядна</option></select>')}${field('Ставка (₴ або %), до податків','<input name="sal" type="number" min="0" step="0.01" required>')}</div><p><button class="main">Додати</button></p></form>`+
 (staff().map(e=>{const c=calc(e),inp=(k,v)=>`<input type="number" min="0" step="0.01" value="${v}" data-id="${e.id}" data-k="${k}">`;
-return`<div class="card"><div class="row"><b>${esc(e.name)} <span class="mut">${esc(e.role)}</span></b>${del('e'+e.id)}</div>
+return`<div class="card"><div class="row"><b data-user>${esc(e.name)} <span class="mut">${esc(e.role)}</span></b>${del('e'+e.id)}</div>
 <div class="grid">${field(TYPES[type(e)][0],inp('sal',salary(e)))}${field(TYPES[type(e)][1]+(type(e)==='month'?' з '+c.norm:''),inp('days',c.days))}${field('Премія',inp('bonus',c.bonus))}${field('Аванс',inp('adv',c.adv))}</div>
 <div class="row"><span>Нараховано</span><span>${f(c.gross)}</span></div><div class="row mut"><span>ПДФО ${f(c.pdfo)} · ВЗ ${f(c.vz)} · ЄСВ ${f(c.esv)}</span></div><div class="row"><b>На руки: ${f(c.net)}</b><b>Залишок: ${f(c.due)}</b></div></div>`}).join('')||'<p class="mut">У цьому місяці працівників ще немає.</p>'),
 ()=>`<form class="card" id="addOp"><b>Нова операція</b><div class="grid">${field('Тип','<select name="type"><option value="inc">Дохід</option><option value="exp">Витрата</option></select>')}${field('Дата',`<input name="date" type="date" required value="${M===today.slice(0,7)?today:M+'-01'}">`)}${field('Сума, ₴','<input name="sum" type="number" min="0.01" step="0.01" required>')}${field('Опис','<input name="note" placeholder="Оренда, продаж…">')}</div><p><button class="main">Додати</button></p><p class="mut">Зарплати сюди не вносьте — вони враховуються автоматично.</p></form>`+
-S.ops.filter(o=>inS(o)&&o.date.startsWith(M)).sort((a,b)=>b.date.localeCompare(a.date)).map(o=>`<div class="card row"><span>${esc(o.note||'Без опису')}<br><span class="mut">${o.date.split('-').reverse().join('.')}</span></span><span><b class="${o.type==='inc'?'green':'red'}">${o.type==='inc'?'+':'−'}${f(o.sum)}</b> ${del('o'+o.id)}</span></div>`).join(''),
-()=>`<div class="card"><b>Ставки, %</b><div class="grid">${[['pdfo','ПДФО'],['vz','Військовий збір'],['esv','ЄСВ (платить роботодавець)']].map(([k,l])=>field(l,`<input type="number" min="0" step="0.1" data-set="${k}" value="${S.set[k]}">`)).join('')}</div><p class="mut">Мінімальна зарплата: 8 647 ₴ у 2026, 9 546 ₴ з 2027. Пільги, мінімальний і максимальний ЄСВ не враховуються.</p></div>
+S.ops.filter(o=>inS(o)&&o.date.startsWith(M)).sort((a,b)=>b.date.localeCompare(a.date)).map(o=>`<div class="card row"><span><span ${o.note?'data-user':''}>${esc(o.note||'Без опису')}</span><br><span class="mut">${o.date.split('-').reverse().join('.')}</span></span><span><b class="${o.type==='inc'?'green':'red'}">${o.type==='inc'?'+':'−'}${f(o.sum)}</b> ${del('o'+o.id)}</span></div>`).join(''),
+()=>prefs()+`<div class="card"><b>Ставки, %</b><div class="grid">${[['pdfo','ПДФО'],['vz','Військовий збір'],['esv','ЄСВ (платить роботодавець)']].map(([k,l])=>field(l,`<input type="number" min="0" step="0.1" data-set="${k}" value="${S.set[k]}">`)).join('')}</div><p class="mut">Мінімальна зарплата: 8 647 ₴ у 2026, 9 546 ₴ з 2027. Пільги, мінімальний і максимальний ЄСВ не враховуються.</p></div>
 <div class="card"><b>Резервна копія</b><p class="mut">Дані зберігаються лише в цьому браузері. Скопіюйте текст і збережіть його; щоб відновити — вставте й натисніть «Відновити».</p><textarea id="bk" rows="5">${esc(JSON.stringify(S))}</textarea><p><button id="restore">Відновити</button></p></div>`,
 ()=>plans()];
 function draw(){$('nav').innerHTML=['Огляд','Зарплати','Операції','Налаштування','Підписка'].map((n,i)=>`<button data-tab="${i}" class="${i===tab?'on':''}">${n}</button>`).join('');$('view').innerHTML=views[tab]()}
@@ -164,8 +294,12 @@ else if(!has||await hash(pw,u[login].salt)!==u[login].h)return err('Неправ
 enter(login)}catch(e){err('Браузер не дозволяє зберегти акаунт. Вимкніть приватний режим.')}finally{busy=false}}
 $('ago').onclick=go;$('aswitch').onclick=()=>mode(!reg);$('auth').onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT')go()};
 $('out').onclick=()=>{try{sessionStorage.removeItem('ls-user')}catch(e){}location.reload()};
-const TG='';
+const TG='https://t.me/nnnt9tnt';
 document.querySelectorAll('.support').forEach(p=>p.innerHTML=TG?`Потрібна допомога? <a href="${TG}" target="_blank" rel="noopener">Написати в Telegram</a>`:'Підтримка в Telegram скоро буде доступна.');
+$('auth').insertAdjacentHTML('afterbegin',langSel());
+document.documentElement.lang=LANG;
+if(li){tr(document.body);new MutationObserver(m=>m.forEach(r=>r.addedNodes.forEach(tr))).observe(document.body,{childList:true,subtree:true})}
+document.addEventListener('change',e=>{const t=e.target;if(t.classList.contains('lang')){put('ls-lang',t.value);location.reload()}if(t.classList.contains('theme')){put('ls-theme',t.value);theme(t.value)}});
 mode(!Object.keys(users()).length);
 try{const c=sessionStorage.getItem('ls-user');if(c&&Object.hasOwn(users(),c))enter(c)}catch(e){}
 </script>

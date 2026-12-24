@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Loose System</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap">
-<meta name="claude:search" content="Loose System — облік малого бізнесу українською для різних сфер: зарплати з податками, доходи, витрати та прибуток за місяць. Строгий чорно-сірий бухгалтерський калькулятор.">
 <style>
 :root{--bg:#0b0b0c;--card:#161618;--tx:#ececee;--mut:#8e8e95;--line:#2c2c30;--ac:#d6d6da;--on:#0b0b0c;--red:#d9827c;--green:#ececee;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}
@@ -31,6 +30,11 @@ h2{font-size:16px;margin:22px 0 10px}
 .plans .card{margin:0;min-width:0;overflow-wrap:anywhere}.grid.plans{grid-template-columns:1fr;margin-bottom:12px}
 nav{-webkit-overflow-scrolling:touch;padding:3px 0 8px;scroll-snap-type:x proximity}
 nav button{flex:none;white-space:nowrap;scroll-snap-align:start}
+.snow{position:fixed;top:-30px;color:#fff;font-style:normal;line-height:1;text-shadow:0 0 6px #fff8;pointer-events:none;z-index:5;animation:fall linear infinite}
+.snow.dot{border-radius:50%;background:radial-gradient(#fff,transparent 70%)}
+@keyframes fall{25%{transform:translate(var(--dx),27vh) rotate(calc(var(--rot)*.25))}50%{transform:translate(0,54vh) rotate(calc(var(--rot)*.5))}75%{transform:translate(calc(var(--dx)*-1),81vh) rotate(calc(var(--rot)*.75))}to{transform:translate(0,108vh) rotate(var(--rot))}}
+@media(prefers-reduced-motion:reduce){.snow{display:none}}
+.pay{display:block;text-align:center;background:var(--ac);color:var(--on);padding:11px;border-radius:999px;font-weight:600;text-decoration:none}
 .iban{word-break:break-all;user-select:all}
 header input{width:auto}
 html{scroll-behavior:smooth}
@@ -57,7 +61,7 @@ const KEY='loose-system';
 const PRICE=199,IBAN='',RECIPIENT='';
 let payOpen=false;
 const ABOUT=['Магазини й онлайн-продажі: виручка, закупівля товару, оренда та відсоток продавцям.','Ремонт, консультації, доставка: оплата за замовлення, години роботи та витратні матеріали.','Продукти, зміни кухарів і офіціантів, погодинна оплата та щоденна виручка.','Обʼєкти, матеріали, техніка та відрядна оплата бригад.','Сировина, обладнання та оплата за кількість виготовлених одиниць.','Майстри на відсотку або окладі, витратні засоби та оренда.','Проєкти й команда: погодинна оплата, оклади, підписки на сервіси.','Будь-який інший бізнес або записи без визначеної сфери.'];
-const plans=()=>`<div class="grid plans"><div class="card"><b>Free</b><div class="big">0 ₴</div><p class="mut">Усі сфери, зарплати, операції та резервна копія.</p></div><div class="card"><b>Pro</b><div class="big">${PRICE} ₴</div><p class="mut">На місяць. Усе з Free та підтримка розвитку сервісу.</p><button class="main" data-pro="1">Обрати Pro</button></div></div>`+(!payOpen?'':IBAN?`<div class="card" id="pay"><b>Оплата Pro: ${PRICE} ₴</b><p>Отримувач: ${RECIPIENT}</p><p class="iban">${IBAN}</p><button data-copy="1">Скопіювати IBAN</button><p class="mut">Відкрийте застосунок банку й зробіть переказ за IBAN.</p></div>`:'<div class="card mut" id="pay">Оплата ще не підключена.</div>');
+const plans=()=>`<div class="grid plans"><div class="card"><b>Free</b><div class="big">0 ₴</div><p class="mut">Усі сфери, зарплати, операції та резервна копія.</p></div><div class="card"><b>Pro</b><div class="big">${PRICE} ₴</div><p class="mut">На місяць. Усе з Free та підтримка розвитку сервісу.</p><a class="pay" href="https://send.monobank.ua/jar/4df75DTA8w" target="_blank" rel="noopener">Обрати Pro — оплатити ${PRICE} ₴</a></div></div>`+(!payOpen?'':IBAN?`<div class="card" id="pay"><b>Оплата Pro: ${PRICE} ₴</b><p>Отримувач: ${RECIPIENT}</p><p class="iban">${IBAN}</p><button data-copy="1">Скопіювати IBAN</button><p class="mut">Відкрийте застосунок банку й зробіть переказ за IBAN.</p></div>`:'<div class="card mut" id="pay">Оплата ще не підключена.</div>');
 let S={emp:[],ops:[],pay:{},set:{pdfo:18,vz:5,esv:22}};
 try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&d.emp)S=d}catch(e){}
 const $=id=>document.getElementById(id);
@@ -126,6 +130,7 @@ document.addEventListener('change',ev=>{const t=ev.target,{id,k,set}=t.dataset;
 if(set)S.set[set]=num(t.value);else if(k){if(k==='sal')S.emp.find(e=>e.id===+id).sal[M]=num(t.value);else(S.pay[M+'|'+id]??={})[k]=num(t.value)}else return;
 save();setTimeout(draw,150)});
 draw();
+for(let i=0;i<60;i++){const s=document.createElement('i');s.className='snow';s.setAttribute('aria-hidden','true');const near=i<18,z=near?11+Math.random()*11:3+Math.random()*4,t=(near?9:16)+Math.random()*8;if(near)s.textContent=['❄','❅','❆'][i%3]+'\uFE0E';else s.classList.add('dot');s.style.cssText=`left:${Math.random()*100}%;font-size:${z}px;${near?'':`width:${z}px;height:${z}px;`}opacity:${near?.6+Math.random()*.35:.2+Math.random()*.35};animation-duration:${t}s;animation-delay:-${Math.random()*t}s;--dx:${Math.random()*70-35}px;--rot:${Math.random()*360-180}deg`;document.body.append(s)}
 </script>
 </body>
 </html>

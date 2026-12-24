@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Loose System</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&family=Cinzel:wght@500;800&display=swap">
 <style>
 :root{--bg:#0b0b0c;--card:#161618;--tx:#ececee;--mut:#8e8e95;--line:#2c2c30;--ac:#d6d6da;--on:#0b0b0c;--red:#d9827c;--green:#ececee;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}
@@ -46,11 +46,13 @@ button:hover{border-color:var(--ac)}button:active{transform:scale(.96)}
 :focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 #msg{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));margin:auto;max-width:360px;background:var(--ac);color:var(--on);padding:10px;border-radius:12px;text-align:center}
 #msg:empty{display:none}
-#auth{max-width:380px;margin:24px auto;width:calc(100% - 32px)}#auth label{margin-bottom:10px}#auth input[type=checkbox]{width:auto}#auth summary{cursor:pointer;margin-bottom:8px}#auth[hidden]{display:none}
+#auth{position:fixed;inset:16px;margin:auto;max-width:380px;height:fit-content;max-height:calc(100% - 32px);overflow:auto}
+.brand{font-family:Cinzel,Georgia,serif;text-align:center;text-transform:uppercase;letter-spacing:.18em;line-height:1.2;margin-bottom:14px}.brand b{display:block;font-size:40px;letter-spacing:.25em;background:linear-gradient(135deg,#fff,#77777f);-webkit-background-clip:text;background-clip:text;color:transparent}.brand span{font-size:12px;color:var(--mut)}
+.support{text-align:center}.support a{color:var(--tx)}#auth label{margin-bottom:10px}#auth input[type=checkbox]{width:auto}#auth summary{cursor:pointer;margin-bottom:8px}#auth[hidden]{display:none}
 </style>
 </head>
 <body>
-<div id="auth" class="card"><h2 id="atitle"></h2>
+<div id="auth" class="card"><div class="brand"><b>Loose</b><span>Business Accounting</span></div><h2 id="atitle"></h2>
 <label>Логін<input id="alog" autocomplete="username" maxlength="20" autocapitalize="none"></label>
 <label>Пароль (від 6 символів)<input id="apw" type="password" autocomplete="current-password"></label>
 <div id="regx"><label>Повторіть пароль<input id="apw2" type="password" autocomplete="new-password"></label>
@@ -61,12 +63,13 @@ button:hover{border-color:var(--ac)}button:active{transform:scale(.96)}
 <li>Пароль відкриває акаунт на сайті, але не шифрує записи на пристрої.</li>
 <li>Pro (199 ₴) — добровільна оплата на підтримку сервісу. Вона не списується автоматично й не відкриває додаткових функцій.</li></ol></details>
 <label><input type="checkbox" id="agree"> Я приймаю умови користування</label></div>
-<p class="red" id="aerr" role="alert"></p><p><button class="main" id="ago"></button> <button id="aswitch"></button></p></div>
+<p class="red" id="aerr" role="alert"></p><p><button class="main" id="ago"></button> <button id="aswitch"></button></p><p class="support"></p></div>
 <main hidden>
 <header><h1 aria-label="Loose System"><svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#6d6d76"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="6" fill="#111113" stroke="url(#lg)" stroke-width="1.5"/><path d="M14 9h10v24h15l-6 7H14z" fill="url(#lg)"/><path d="M28 9h3v20h-3z" fill="url(#lg)" opacity=".45"/></svg><span aria-hidden="true">oose System</span></h1><input type="month" id="month" aria-label="Місяць"><button id="out">Вийти</button></header>
 <div id="sph" role="group" aria-label="Сфера бізнесу"></div>
 <nav id="nav"></nav>
 <div id="view"></div>
+<p class="support"></p>
 <p class="mut" id="msg" role="status"></p>
 </main>
 <script>
@@ -161,6 +164,8 @@ else if(!has||await hash(pw,u[login].salt)!==u[login].h)return err('Неправ
 enter(login)}catch(e){err('Браузер не дозволяє зберегти акаунт. Вимкніть приватний режим.')}finally{busy=false}}
 $('ago').onclick=go;$('aswitch').onclick=()=>mode(!reg);$('auth').onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT')go()};
 $('out').onclick=()=>{try{sessionStorage.removeItem('ls-user')}catch(e){}location.reload()};
+const TG='';
+document.querySelectorAll('.support').forEach(p=>p.innerHTML=TG?`Потрібна допомога? <a href="${TG}" target="_blank" rel="noopener">Написати в Telegram</a>`:'Підтримка в Telegram скоро буде доступна.');
 mode(!Object.keys(users()).length);
 try{const c=sessionStorage.getItem('ls-user');if(c&&Object.hasOwn(users(),c))enter(c)}catch(e){}
 </script>

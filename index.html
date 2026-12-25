@@ -37,6 +37,11 @@ nav button{flex:none;white-space:nowrap;scroll-snap-align:start}
 .pay{display:block;text-align:center;background:var(--ac);color:var(--on);padding:11px;border-radius:999px;font-weight:600;text-decoration:none}
 .iban{word-break:break-all;user-select:all}
 header input{width:auto}
+header{flex-wrap:nowrap}.tools{display:flex;align-items:center;gap:6px;min-width:0}
+#month{width:128px;font-size:12px;font-weight:600;letter-spacing:.04em;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:4px 0}
+#gear{display:grid;place-items:center;width:38px;height:38px;padding:0;flex:none}
+@media(max-width:400px){h1{font-size:13px;letter-spacing:.12em}.logo{width:36px;height:36px}#month{width:112px}}
+.social,.social button{display:block;width:100%}.social button{margin-bottom:8px}
 html{scroll-behavior:smooth}
 .card{border-radius:16px;box-shadow:0 6px 20px #0005}
 input,select,textarea{border-radius:10px;padding:10px}
@@ -67,9 +72,9 @@ button:hover{border-color:var(--ac)}button:active{transform:scale(.96)}
 <li>Пароль відкриває акаунт на сайті, але не шифрує записи на пристрої.</li>
 <li>Pro (199 ₴) — добровільна оплата на підтримку сервісу. Вона не списується автоматично й не відкриває додаткових функцій.</li></ol></details>
 <label><input type="checkbox" id="agree"> Я приймаю умови користування</label></div>
-<p class="red" id="aerr" role="alert"></p><p><button class="main" id="ago"></button> <button id="aswitch"></button></p><p class="support"></p></div>
+<p class="red" id="aerr" role="alert"></p><p><button class="main" id="ago"></button> <button id="aswitch"></button></p><div class="social"><div id="gbtn"><button>Увійти через Google</button></div><button id="abtn">Увійти через Apple</button></div><p class="support"></p></div>
 <main hidden>
-<header><h1 aria-label="Loose System"><svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#6d6d76"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="6" fill="#111113" stroke="url(#lg)" stroke-width="1.5"/><path d="M14 9h10v24h15l-6 7H14z" fill="url(#lg)"/><path d="M28 9h3v20h-3z" fill="url(#lg)" opacity=".45"/></svg><span aria-hidden="true">oose System</span></h1><input type="month" id="month" aria-label="Місяць"><button id="out">Вийти</button></header>
+<header><h1 aria-label="Loose System"><svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#6d6d76"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="6" fill="#111113" stroke="url(#lg)" stroke-width="1.5"/><path d="M14 9h10v24h15l-6 7H14z" fill="url(#lg)"/><path d="M28 9h3v20h-3z" fill="url(#lg)" opacity=".45"/></svg><span aria-hidden="true">oose System</span></h1><div class="tools"><input type="month" id="month" aria-label="Місяць"><button id="gear" data-tab="3" aria-label="Налаштування"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="6" stroke-width="2"/><circle cx="12" cy="12" r="2" stroke-width="1.5"/><path stroke-width="3" d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/></svg></button></div></header>
 <div id="sph" role="group" aria-label="Сфера бізнесу"></div>
 <nav id="nav"></nav>
 <div id="view"></div>
@@ -221,7 +226,11 @@ Pro (199 ₴) — добровільна оплата на підтримку с
 Мова|Język|Language
 Колір інтерфейсу|Kolor interfejsu|Interface colour
 Чорний|Czarny|Black
-Білий|Biały|White`).map(x=>[x[0],x])),PART=rows(`Відпрацьовано днів з |Przepracowane dni z |Days worked of 
+Білий|Biały|White
+Увійти через Google|Zaloguj przez Google|Sign in with Google
+Увійти через Apple|Zaloguj przez Apple|Sign in with Apple
+Вхід через Google ще не підключено.|Logowanie przez Google nie jest jeszcze włączone.|Google sign-in is not connected yet.
+Вхід через Apple ще не підключено.|Logowanie przez Apple nie jest jeszcze włączone.|Apple sign-in is not connected yet.`).map(x=>[x[0],x])),PART=rows(`Відпрацьовано днів з |Przepracowane dni z |Days worked of 
 Обрати Pro — оплатити|Wybierz Pro — zapłać|Choose Pro — pay
 На руки:|Na rękę:|Net pay:
 Залишок:|Pozostało:|Remaining:
@@ -234,7 +243,7 @@ if(n.nodeType!==1)return;if(n.placeholder)n.placeholder=word(n.placeholder);n.ch
 const theme=t=>document.documentElement.dataset.ui=t;theme(get('ls-theme','dark'));
 const opts=(list,cur)=>list.map(([v,n])=>`<option value="${v}"${v===cur?' selected':''}>${n}</option>`).join('');
 const langSel=()=>`<select class="lang" aria-label="Language">${opts([['uk','Українська'],['pl','Polski'],['en','English']],LANG)}</select>`;
-const prefs=()=>`<div class="card"><div class="grid"><label>Мова${langSel()}</label><label>Колір інтерфейсу<select class="theme">${opts([['dark','Чорний'],['light','Білий']],get('ls-theme','dark'))}</select></label></div></div>`;
+const prefs=()=>`<div class="card"><div class="grid"><label>Мова${langSel()}</label><label>Колір інтерфейсу<select class="theme">${opts([['dark','Чорний'],['light','Білий']],get('ls-theme','dark'))}</select></label></div><p><button id="out">Вийти</button></p></div>`;
 const views=[
 ()=>{const t=totals();return`<div class="grid">${stat('Доходи',t.inc,'green')}${stat('Витрати',t.exp)}${stat('Зарплати + ЄСВ',t.gross+t.esv)}${stat('Прибуток',t.profit,t.profit<0?'red':'green')}</div>
 <div class="card"><b>До сплати за місяць</b><div class="row"><span>Працівникам (мінус аванси)</span><b>${f(t.due)}</b></div><div class="row"><span>ПДФО</span><b>${f(t.pdfo)}</b></div><div class="row"><span>Військовий збір</span><b>${f(t.vz)}</b></div><div class="row"><span>ЄСВ</span><b>${f(t.esv)}</b></div></div>
@@ -249,7 +258,7 @@ S.ops.filter(o=>inS(o)&&o.date.startsWith(M)).sort((a,b)=>b.date.localeCompare(a
 ()=>prefs()+`<div class="card"><b>Ставки, %</b><div class="grid">${[['pdfo','ПДФО'],['vz','Військовий збір'],['esv','ЄСВ (платить роботодавець)']].map(([k,l])=>field(l,`<input type="number" min="0" step="0.1" data-set="${k}" value="${S.set[k]}">`)).join('')}</div><p class="mut">Мінімальна зарплата: 8 647 ₴ у 2026, 9 546 ₴ з 2027. Пільги, мінімальний і максимальний ЄСВ не враховуються.</p></div>
 <div class="card"><b>Резервна копія</b><p class="mut">Дані зберігаються лише в цьому браузері. Скопіюйте текст і збережіть його; щоб відновити — вставте й натисніть «Відновити».</p><textarea id="bk" rows="5">${esc(JSON.stringify(S))}</textarea><p><button id="restore">Відновити</button></p></div>`,
 ()=>plans()];
-function draw(){$('nav').innerHTML=['Огляд','Зарплати','Операції','Налаштування','Підписка'].map((n,i)=>`<button data-tab="${i}" class="${i===tab?'on':''}">${n}</button>`).join('');$('view').innerHTML=views[tab]()}
+function draw(){$('nav').innerHTML=['Огляд','Зарплати','Операції','Налаштування','Підписка'].map((n,i)=>i===3?'':`<button data-tab="${i}" class="${i===tab?'on':''}">${n}</button>`).join('');$('gear').classList.toggle('on',tab===3);$('view').innerHTML=views[tab]()}
 const drawSph=()=>$('sph').innerHTML=['all',...SPH].map(s=>`<button data-sph="${s}" class="${s===F?'on':''}" aria-pressed="${s===F}">${s==='all'?'🗂️ Усі сфери':ICON[SPH.indexOf(s)]+' '+s}</button>`).join('');
 drawSph();
 $('month').value=M;
@@ -293,7 +302,11 @@ localStorage.setItem('loose-system-users',JSON.stringify(u))}
 else if(!has||await hash(pw,u[login].salt)!==u[login].h)return err('Неправильний логін або пароль.');
 enter(login)}catch(e){err('Браузер не дозволяє зберегти акаунт. Вимкніть приватний режим.')}finally{busy=false}}
 $('ago').onclick=go;$('aswitch').onclick=()=>mode(!reg);$('auth').onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT')go()};
-$('out').onclick=()=>{try{sessionStorage.removeItem('ls-user')}catch(e){}location.reload()};
+document.addEventListener('click',e=>{if(e.target.id!=='out')return;try{sessionStorage.removeItem('ls-user')}catch(e){}location.reload()});
+const GID='';
+$('gbtn').onclick=()=>$('aerr').textContent='Вхід через Google ще не підключено.';
+$('abtn').onclick=()=>$('aerr').textContent='Вхід через Apple ще не підключено.';
+if(GID){const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=()=>{google.accounts.id.initialize({client_id:GID,callback:r=>{if(!$('agree').checked&&reg){$('aerr').textContent='Прийміть умови користування.';return}const p=JSON.parse(atob(r.credential.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));enter('google:'+p.sub)}});google.accounts.id.renderButton($('gbtn'),{width:300})};document.head.append(s)}
 const TG='https://t.me/nnnt9tnt';
 document.querySelectorAll('.support').forEach(p=>p.innerHTML=TG?`Потрібна допомога? <a href="${TG}" target="_blank" rel="noopener">Написати в Telegram</a>`:'Підтримка в Telegram скоро буде доступна.');
 $('auth').insertAdjacentHTML('afterbegin',langSel());
